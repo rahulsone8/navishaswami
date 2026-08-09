@@ -629,6 +629,58 @@
           <path d="M2.01 21L23 12 2.01 3 2 10l15 2-15 2z"></path>
         </svg>
       </button>
+  </div>
+
+  <!-- Real Instagram Share Sheet Drawer -->
+  <div class="reel-share-drawer" id="reel-share-drawer">
+    <div class="drawer-handle"></div>
+    <div class="drawer-title">
+      <span>Share Reel</span>
+      <button class="drawer-close" id="share-drawer-close-btn">✕</button>
+    </div>
+
+    <!-- Quick Send Contacts Row -->
+    <div class="share-contacts-scroll">
+      <div class="share-contact-item" onclick="sendReelToContact('Papa')">
+        <div class="share-avatar-wrap">👨🏻</div>
+        <span>Papa</span>
+      </div>
+      <div class="share-contact-item" onclick="sendReelToContact('Mumma')">
+        <div class="share-avatar-wrap">👩🏻</div>
+        <span>Mumma</span>
+      </div>
+      <div class="share-contact-item" onclick="sendReelToContact('Dadi')">
+        <div class="share-avatar-wrap">👵🏻</div>
+        <span>Dadi</span>
+      </div>
+      <div class="share-contact-item" onclick="sendReelToContact('Anjali Maasi')">
+        <div class="share-avatar-wrap">🌸</div>
+        <span>Anjali Maasi</span>
+      </div>
+      <div class="share-contact-item" onclick="sendReelToContact('Rahul Chacha')">
+        <div class="share-avatar-wrap">👦🏻</div>
+        <span>Rahul Chacha</span>
+      </div>
+    </div>
+
+    <!-- Quick Actions Grid -->
+    <div class="share-actions-grid">
+      <button class="share-grid-btn" onclick="copyReelLink()">
+        <div class="share-grid-icon">📋</div>
+        <span>Copy Link</span>
+      </button>
+      <button class="share-grid-btn" onclick="shareWhatsApp()">
+        <div class="share-grid-icon">💬</div>
+        <span>WhatsApp</span>
+      </button>
+      <button class="share-grid-btn" onclick="shareStory()">
+        <div class="share-grid-icon">📲</div>
+        <span>Add to Story</span>
+      </button>
+      <button class="share-grid-btn" onclick="saveReelVideo()">
+        <div class="share-grid-icon">📥</div>
+        <span>Save Video</span>
+      </button>
     </div>
   </div>
 
@@ -2577,6 +2629,13 @@
         title: 'Pure Joy & Smiles 🎈',
         description: 'Every day with baby Shivi is a gift full of smiles and wonder! 💕 #babyreels #shivisworld #blessed',
         created_at: new Date().toISOString()
+      },
+      {
+        id: 'sample_reel_4',
+        video_url: 'https://commondatastorage.googleapis.com/gtv-videos-bucket/sample/ForBiggerJoyrides.mp4',
+        title: 'Unconditional Love & Happiness 💖',
+        description: 'Watching baby Shivi grow up day by day is the greatest blessing! 🌸✨ #familylove #milestones #babyreels',
+        created_at: new Date().toISOString()
       }
     ];
 
@@ -2670,6 +2729,32 @@
       }
     };
 
+    // ── Toggle Bookmark Save ──────────────────────────────────────
+    window.toggleBookmarkReel = function(reelId, btn) {
+      var savedKey = 'saved_reel_' + reelId;
+      var isSaved = localStorage.getItem(savedKey) === '1';
+
+      var bookmarkEmpty = '<svg class="reel-icon-svg" viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M19 21l-7-5-7 5V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2z"></path></svg>';
+      var bookmarkFilled = '<svg class="reel-icon-svg" viewBox="0 0 24 24" width="26" height="26" fill="#ffffff" stroke="#ffffff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M19 21l-7-5-7 5V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2z"></path></svg>';
+
+      var iconWrap = btn.querySelector('.reel-icon-wrap');
+
+      if (isSaved) {
+        localStorage.removeItem(savedKey);
+        btn.classList.remove('saved');
+        if (iconWrap) iconWrap.innerHTML = bookmarkEmpty;
+        showReelsToast("Removed from Saved");
+      } else {
+        localStorage.setItem(savedKey, '1');
+        btn.classList.add('saved');
+        if (iconWrap) iconWrap.innerHTML = bookmarkFilled;
+        showReelsToast("Saved to Collections 🔖");
+      }
+    };
+
+    // Verified Blue Badge SVG
+    var VERIFIED_BADGE_SVG = '<span class="reel-verified-badge" title="Verified Account"><svg viewBox="0 0 24 24"><path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm-2 15l-5-5 1.41-1.41L10 14.17l7.59-7.59L19 8l-9 9z"></path></svg></span>';
+
     // ── Build a Single Reel Element ───────────────────────────────
     function buildReelItem(reel, idx) {
       var item = document.createElement('div');
@@ -2678,13 +2763,16 @@
       item.setAttribute('data-reel-id', reel.id);
 
       var likedKey = 'liked_' + reel.id;
+      var savedKey = 'saved_reel_' + reel.id;
       var alreadyLiked = localStorage.getItem(likedKey) === '1';
+      var alreadySaved = localStorage.getItem(savedKey) === '1';
       var desc = reel.description || reel.title || 'Shivi\'s special moment 💕';
       var isLongDesc = desc.length > 55;
 
       var heartSvg = '<svg class="reel-icon-svg" viewBox="0 0 24 24" width="28" height="28" fill="' + (alreadyLiked ? '#FF3040' : 'none') + '" stroke="' + (alreadyLiked ? '#FF3040' : 'currentColor') + '" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"></path></svg>';
       var commentSvg = '<svg class="reel-icon-svg" viewBox="0 0 24 24" width="28" height="28" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 11.5a8.38 8.38 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.38 8.38 0 0 1-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.38 8.38 0 0 1 3.8-.9h.5a8.48 8.48 0 0 1 8 8v.5z"></path></svg>';
       var shareSvg = '<svg class="reel-icon-svg" viewBox="0 0 24 24" width="28" height="28" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="22" y1="2" x2="11" y2="13"></line><polygon points="22 2 15 22 11 13 2 9 22 2"></polygon></svg>';
+      var bookmarkSvg = '<svg class="reel-icon-svg" viewBox="0 0 24 24" width="26" height="26" fill="' + (alreadySaved ? '#ffffff' : 'none') + '" stroke="' + (alreadySaved ? '#ffffff' : 'currentColor') + '" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M19 21l-7-5-7 5V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2z"></path></svg>';
       var playSvg = '<svg viewBox="0 0 24 24" width="30" height="30" fill="currentColor"><path d="M8 5v14l11-7z"></path></svg>';
 
       item.innerHTML =
@@ -2696,16 +2784,20 @@
         '<div class="reel-actions">' +
           '<button class="reel-action-btn' + (alreadyLiked ? ' liked' : '') + '" id="like-btn-' + idx + '" aria-label="Like">' +
             '<div class="reel-icon-wrap" id="like-icon-wrap-' + idx + '">' + heartSvg + '</div>' +
-            '<span class="reel-action-label" id="like-count-' + idx + '">1.2K</span>' +
+            '<span class="reel-action-label" id="like-count-' + idx + '">1.8K</span>' +
           '</button>' +
 
           '<button class="reel-action-btn" id="comment-btn-' + idx + '" aria-label="Comment">' +
             '<div class="reel-icon-wrap">' + commentSvg + '</div>' +
-            '<span class="reel-action-label" id="comment-count-' + idx + '">14</span>' +
+            '<span class="reel-action-label" id="comment-count-' + idx + '">24</span>' +
           '</button>' +
 
           '<button class="reel-action-btn" id="share-btn-' + idx + '" aria-label="Share">' +
             '<div class="reel-icon-wrap">' + shareSvg + '</div>' +
+          '</button>' +
+
+          '<button class="reel-action-btn' + (alreadySaved ? ' saved' : '') + '" id="bookmark-btn-' + idx + '" onclick="toggleBookmarkReel(\'' + reel.id + '\', this)" aria-label="Save">' +
+            '<div class="reel-icon-wrap">' + bookmarkSvg + '</div>' +
           '</button>' +
 
           '<div class="reel-audio-disc-wrap" onclick="toggleReelAudio()">' +
@@ -2720,7 +2812,7 @@
             '<div class="reel-user-avatar-wrap">' +
               '<div class="reel-user-avatar"><img src="assets/images/shivi_cutout.png" style="width:100%;height:100%;object-fit:cover;border-radius:50%;" /></div>' +
             '</div>' +
-            '<div class="reel-username">shivis_world</div>' +
+            '<div class="reel-username">shivis_world' + VERIFIED_BADGE_SVG + '</div>' +
             '<button class="reel-follow-btn" onclick="toggleFollowBtn(this)">+ Follow</button>' +
           '</div>' +
 
@@ -2729,9 +2821,22 @@
             (isLongDesc ? '<button class="reel-more-btn" id="more-' + idx + '">...more</button>' : '') +
           '</div>' +
 
+          '<div class="reel-liked-row" onclick="openCommentDrawer(\'' + reel.id + '\', ' + idx + ')">' +
+            '<div class="reel-liked-avatars">' +
+              '<div class="reel-liked-avatar">👨🏻</div>' +
+              '<div class="reel-liked-avatar">👩🏻</div>' +
+              '<div class="reel-liked-avatar">👵🏻</div>' +
+            '</div>' +
+            '<div class="reel-liked-text">Liked by <strong>Papa</strong> and <strong>1,842 others</strong></div>' +
+          '</div>' +
+
           '<div class="reel-audio-row">' +
-            '<svg class="reel-audio-icon-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 18V5l12-2v13"></path><circle cx="6" cy="18" r="3"></circle><circle cx="18" cy="16" r="3"></circle></svg>' +
-            '<div class="reel-audio-text">shivis_world • Original audio</div>' +
+            '<div class="reel-eq-bars">' +
+              '<div class="reel-eq-bar"></div><div class="reel-eq-bar"></div><div class="reel-eq-bar"></div>' +
+            '</div>' +
+            '<div class="reel-audio-marquee-wrap">' +
+              '<div class="reel-audio-marquee"><span>shivis_world • Original audio</span><span>shivis_world • Original audio</span></div>' +
+            '</div>' +
           '</div>' +
         '</div>' +
 
@@ -2739,7 +2844,6 @@
 
       var tap = item.querySelector('#tap-' + idx);
       var vid = item.querySelector('.reel-video');
-      var playIcon = item.querySelector('#play-icon-' + idx);
       var holdTimer = null;
       var isLongPressing = false;
 
@@ -2768,7 +2872,7 @@
         tap.addEventListener('mouseup', endHold);
         tap.addEventListener('mouseleave', endHold);
 
-        // Tap & Double Tap
+        // Tap & Double Tap at exact touch coordinates!
         tap.addEventListener('click', function(e) {
           if (isLongPressing) return;
           var currentTime = new Date().getTime();
@@ -2776,7 +2880,10 @@
 
           if (tapLength < 320 && tapLength > 0) {
             e.preventDefault();
-            triggerDoubleTapHeart(item);
+            var rect = tap.getBoundingClientRect();
+            var x = e.clientX - rect.left;
+            var y = e.clientY - rect.top;
+            triggerTouchHeartPop(item, x, y);
             if (localStorage.getItem('liked_' + reel.id) !== '1') {
               handleLike(reel.id, idx);
             }
@@ -2847,7 +2954,7 @@
       if (shareBtn) {
         shareBtn.addEventListener('click', function(e) {
           e.stopPropagation();
-          handleShare(reel);
+          openShareDrawer(reel);
         });
       }
 
@@ -2871,48 +2978,79 @@
       }
     };
 
-    // Double Tap Center Heart Pop Animation
-    function triggerDoubleTapHeart(container) {
+    // Interactive Double Tap Heart at exact X, Y screen coordinates!
+    function triggerTouchHeartPop(container, x, y) {
       var heart = document.createElement('div');
-      heart.className = 'reel-double-tap-heart';
-      heart.innerHTML = '<svg viewBox="0 0 24 24" fill="#FF3040" stroke="#FF3040" stroke-width="2"><path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"></path></svg>';
+      heart.className = 'reel-touch-heart-pop';
+      if (x !== undefined && y !== undefined) {
+        heart.style.left = x + 'px';
+        heart.style.top = y + 'px';
+      } else {
+        heart.style.left = '50%';
+        heart.style.top = '50%';
+      }
+      heart.innerHTML = '<svg viewBox="0 0 24 24"><path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"></path></svg>';
       container.appendChild(heart);
       setTimeout(function() { heart.remove(); }, 800);
     }
 
-    // Share Handler
-    function handleShare(reel) {
-      var title = reel.title || "Shivi's Reel";
-      var url = window.location.href;
+    // ── Real Instagram Share Drawer Functions ─────────────────────
+    var shareDrawer = document.getElementById('reel-share-drawer');
+    var shareDrawerClose = document.getElementById('share-drawer-close-btn');
 
-      if (navigator.share) {
-        navigator.share({
-          title: title,
-          text: 'Watch this reel on Shivi\'s Birthday website!',
-          url: url
-        }).catch(function(){});
-      } else {
-        if (navigator.clipboard) {
-          navigator.clipboard.writeText(url);
-          showReelsToast("Link Copied");
-        } else {
-          showReelsToast("Reel Link Ready");
-        }
-      }
+    function openShareDrawer(reel) {
+      if (shareDrawer) shareDrawer.classList.add('open');
+      if (drawerBdp) drawerBdp.classList.add('open');
     }
+
+    function closeShareDrawer() {
+      if (shareDrawer) shareDrawer.classList.remove('open');
+      if (drawerBdp) drawerBdp.classList.remove('open');
+    }
+
+    if (shareDrawerClose) shareDrawerClose.addEventListener('click', closeShareDrawer);
+
+    window.sendReelToContact = function(contactName) {
+      closeShareDrawer();
+      showReelsToast("Sent to " + contactName + " 🚀");
+    };
+
+    window.copyReelLink = function() {
+      closeShareDrawer();
+      if (navigator.clipboard) {
+        navigator.clipboard.writeText(window.location.href);
+      }
+      showReelsToast("Link Copied 📋");
+    };
+
+    window.shareWhatsApp = function() {
+      closeShareDrawer();
+      var text = encodeURIComponent("Watch this cute reel of baby Shivi on her birthday website! 🎈 " + window.location.href);
+      window.open('https://api.whatsapp.com/send?text=' + text, '_blank');
+    };
+
+    window.shareStory = function() {
+      closeShareDrawer();
+      showReelsToast("Added to your Story 📲");
+    };
+
+    window.saveReelVideo = function() {
+      closeShareDrawer();
+      showReelsToast("Saving Video to Gallery... 📥");
+    };
 
     // ── Like Logic ────────────────────────────────────────────────
     function fetchLikeCount(reelId, idx) {
-      if (!sb) { setLikeCount(idx, 120); return; }
+      if (!sb) { setLikeCount(idx, 1842); return; }
       sb.from('reel_likes').select('id', { count: 'exact' }).eq('reel_id', reelId)
-        .then(function(res) { setLikeCount(idx, (res.count && res.count > 0) ? res.count : 124); })
-        .catch(function() { setLikeCount(idx, 124); });
+        .then(function(res) { setLikeCount(idx, (res.count && res.count > 0) ? res.count : 1842); })
+        .catch(function() { setLikeCount(idx, 1842); });
 
       // Also fetch comment count
       sb.from('reel_comments').select('id', { count: 'exact' }).eq('reel_id', reelId)
         .then(function(res) {
           var el = document.getElementById('comment-count-' + idx);
-          if (el) el.textContent = (res.count && res.count > 0) ? res.count : 8;
+          if (el) el.textContent = (res.count && res.count > 0) ? res.count : 24;
         }).catch(function(){});
     }
 
@@ -2970,6 +3108,7 @@
 
     function closeCommentDrawer() {
       if (drawerEl) drawerEl.classList.remove('open');
+      if (shareDrawer) shareDrawer.classList.remove('open');
       if (drawerBdp) drawerBdp.classList.remove('open');
       activeCommentReelId = null;
     }

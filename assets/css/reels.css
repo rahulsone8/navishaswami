@@ -887,7 +887,252 @@
   to { transform: rotate(360deg); }
 }
 
-/* ── Desktop Widescreen Layout (Instagram Web Style) ─────── */
+/* ── Verified Badge SVG ────────────────────────────────── */
+.reel-verified-badge {
+  display: inline-flex;
+  align-items: center;
+  margin-left: 0.35rem;
+  color: #0095F6;
+  flex-shrink: 0;
+}
+
+.reel-verified-badge svg {
+  width: 15px;
+  height: 15px;
+  fill: currentColor;
+}
+
+/* ── Liked By Row (Instagram Style Stacked Avatars) ────── */
+.reel-liked-row {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  margin-top: 0.35rem;
+  margin-bottom: 0.35rem;
+  pointer-events: all;
+  cursor: pointer;
+}
+
+.reel-liked-avatars {
+  display: flex;
+  align-items: center;
+}
+
+.reel-liked-avatar {
+  width: 18px;
+  height: 18px;
+  border-radius: 50%;
+  border: 1.5px solid #000000;
+  margin-left: -6px;
+  background: #333;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 0.65rem;
+  overflow: hidden;
+}
+
+.reel-liked-avatar:first-child {
+  margin-left: 0;
+}
+
+.reel-liked-text {
+  font-size: 0.78rem;
+  color: rgba(255, 255, 255, 0.9);
+  font-weight: 500;
+  text-shadow: 0 1px 3px rgba(0,0,0,0.8);
+}
+
+.reel-liked-text strong {
+  font-weight: 700;
+  color: #ffffff;
+}
+
+/* ── Marquee Audio Track ───────────────────────────────── */
+.reel-audio-marquee-wrap {
+  width: 170px;
+  overflow: hidden;
+  position: relative;
+  mask-image: linear-gradient(to right, transparent 0%, #000 10%, #000 90%, transparent 100%);
+  -webkit-mask-image: linear-gradient(to right, transparent 0%, #000 10%, #000 90%, transparent 100%);
+}
+
+@keyframes reelMarquee {
+  0% { transform: translateX(0%); }
+  100% { transform: translateX(-50%); }
+}
+
+.reel-audio-marquee {
+  display: inline-flex;
+  white-space: nowrap;
+  animation: reelMarquee 10s linear infinite;
+  font-size: 0.8rem;
+  font-weight: 600;
+  color: rgba(255, 255, 255, 0.95);
+  text-shadow: 0 1px 3px rgba(0,0,0,0.8);
+}
+
+.reel-audio-marquee span {
+  padding-right: 2rem;
+}
+
+/* Equalizer Bars */
+.reel-eq-bars {
+  display: flex;
+  align-items: flex-end;
+  gap: 2px;
+  height: 12px;
+  flex-shrink: 0;
+}
+
+.reel-eq-bar {
+  width: 2px;
+  background: #ffffff;
+  border-radius: 1px;
+  animation: eqBounce 0.6s ease-in-out infinite alternate;
+}
+
+.reel-eq-bar:nth-child(1) { height: 40%; animation-delay: 0.1s; }
+.reel-eq-bar:nth-child(2) { height: 90%; animation-delay: 0.3s; }
+.reel-eq-bar:nth-child(3) { height: 60%; animation-delay: 0.2s; }
+
+@keyframes eqBounce {
+  0% { height: 20%; }
+  100% { height: 100%; }
+}
+
+/* ── Bookmark / Save Button State ──────────────────────── */
+.reel-action-btn.saved .reel-icon-svg {
+  color: #ffffff;
+  fill: #ffffff;
+  filter: drop-shadow(0 2px 10px rgba(255, 255, 255, 0.6));
+}
+
+/* ── Interactive Double Tap Heart at Touch Coordinates ─── */
+@keyframes touchHeartPop {
+  0% { transform: scale(0) rotate(-15deg); opacity: 0; }
+  50% { transform: scale(1.3) rotate(0deg); opacity: 1; }
+  75% { transform: scale(1) rotate(10deg); opacity: 0.95; }
+  100% { transform: scale(1.4) rotate(15deg); opacity: 0; }
+}
+
+.reel-touch-heart-pop {
+  position: absolute;
+  z-index: 15;
+  pointer-events: none;
+  transform: translate(-50%, -50%);
+  animation: touchHeartPop 0.8s cubic-bezier(0.175, 0.885, 0.32, 1.275) forwards;
+}
+
+.reel-touch-heart-pop svg {
+  width: 90px;
+  height: 90px;
+  fill: #FF3040;
+  filter: drop-shadow(0 6px 25px rgba(255, 48, 64, 0.75));
+}
+
+/* ── Real Instagram Share Drawer ────────────────────────── */
+.reel-share-drawer {
+  position: fixed;
+  bottom: -100%;
+  left: 0;
+  right: 0;
+  z-index: 100002;
+  background: #1c1c1e;
+  border-top: 1px solid rgba(255,255,255,0.12);
+  border-radius: 24px 24px 0 0;
+  padding: 1.1rem 1.2rem 1.8rem;
+  max-height: 75vh;
+  display: flex;
+  flex-direction: column;
+  box-shadow: 0 -12px 40px rgba(0,0,0,0.95);
+  transition: bottom 0.32s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.reel-share-drawer.open {
+  bottom: 0;
+}
+
+.share-contacts-scroll {
+  display: flex;
+  gap: 1.2rem;
+  overflow-x: auto;
+  padding: 0.8rem 0 1.2rem;
+  margin-bottom: 0.8rem;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+  scrollbar-width: none;
+}
+
+.share-contacts-scroll::-webkit-scrollbar { display: none; }
+
+.share-contact-item {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.4rem;
+  cursor: pointer;
+  flex-shrink: 0;
+  transition: transform 0.18s ease;
+}
+
+.share-contact-item:hover {
+  transform: scale(1.08);
+}
+
+.share-avatar-wrap {
+  width: 54px;
+  height: 54px;
+  border-radius: 50%;
+  background: linear-gradient(135deg, #5B3A66, #F0B93D);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 1.4rem;
+  border: 2px solid rgba(255, 255, 255, 0.2);
+  box-shadow: 0 4px 12px rgba(0,0,0,0.4);
+}
+
+.share-contact-item span {
+  font-size: 0.76rem;
+  font-weight: 600;
+  color: rgba(255, 255, 255, 0.9);
+}
+
+.share-actions-grid {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 0.8rem;
+}
+
+.share-grid-btn {
+  background: rgba(255, 255, 255, 0.07);
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  border-radius: 16px;
+  padding: 0.8rem 0.4rem;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.4rem;
+  color: #ffffff;
+  cursor: pointer;
+  transition: all 0.2s ease;
+}
+
+.share-grid-btn:hover {
+  background: rgba(255, 255, 255, 0.16);
+  transform: translateY(-2px);
+}
+
+.share-grid-icon {
+  font-size: 1.4rem;
+}
+
+.share-grid-btn span {
+  font-size: 0.75rem;
+  font-weight: 600;
+}
+
+/* ── Desktop Widescreen Layout ───────────────────────────── */
 @media (min-width: 768px) {
   .reels-cinema-bg {
     display: block;
@@ -910,7 +1155,8 @@
     flex-shrink: 0;
   }
 
-  .reel-comment-drawer {
+  .reel-comment-drawer,
+  .reel-share-drawer {
     width: 400px;
     left: 50%;
     transform: translateX(-50%);
@@ -918,7 +1164,8 @@
     border-radius: 24px 24px 0 0;
   }
 
-  .reel-comment-drawer.open {
+  .reel-comment-drawer.open,
+  .reel-share-drawer.open {
     bottom: 0;
     transform: translateX(-50%);
   }
@@ -934,3 +1181,4 @@
   .reels-dot-nav { right: calc(50% - 220px); }
   .reel-mute-btn { top: 1.1rem; right: 4.2rem; }
 }
+
