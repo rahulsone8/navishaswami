@@ -1,6 +1,7 @@
 /* ═══════════════════════════════════════════════════════════
-   reels.css — Clean, Premium Instagram Reels UI (NO EMOJIS)
-   Vector SVG Icons, Sleek Gradient Story Ring, Minimalist Design
+   reels.css — Authentic Instagram Reels UI
+   Vector SVG Icons, Gradient Story Ring, Spinning Audio Disc,
+   Sound Status Badge, Clean View Long-Press & Desktop Cinema Frame
    ═══════════════════════════════════════════════════════════ */
 
 /* ── Modal Overlay ──────────────────────────────────────── */
@@ -27,13 +28,14 @@
 /* Widescreen Desktop Cinema Blur Background */
 .reels-cinema-bg {
   position: absolute;
-  inset: -40px;
+  inset: -50px;
   z-index: 0;
-  filter: blur(50px) brightness(0.3) saturate(130%);
-  opacity: 0.65;
+  filter: blur(60px) brightness(0.28) saturate(140%);
+  opacity: 0.75;
   pointer-events: none;
   overflow: hidden;
   display: none;
+  transform: scale(1.1);
 }
 
 .reels-cinema-bg video {
@@ -48,27 +50,43 @@
   top: 0;
   left: 0;
   right: 0;
-  z-index: 20;
+  z-index: 25;
   display: flex;
   align-items: center;
   justify-content: space-between;
   padding: 1.1rem 1.2rem 0.8rem;
-  background: linear-gradient(to bottom, rgba(0,0,0,0.7) 0%, transparent 100%);
+  background: linear-gradient(to bottom, rgba(0,0,0,0.75) 0%, rgba(0,0,0,0.2) 70%, transparent 100%);
+  transition: opacity 0.2s ease;
 }
 
 .reels-topbar-brand {
-  font-weight: 700;
-  font-size: 1.15rem;
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  font-weight: 800;
+  font-size: 1.25rem;
   color: #ffffff;
-  letter-spacing: -0.01em;
-  text-shadow: 0 1px 4px rgba(0,0,0,0.6);
+  letter-spacing: -0.02em;
+  text-shadow: 0 2px 6px rgba(0,0,0,0.7);
+}
+
+.reels-topbar-brand svg {
+  width: 22px;
+  height: 22px;
+  color: #ffffff;
+}
+
+.reels-topbar-actions {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
 }
 
 .reels-close-btn {
-  background: rgba(255, 255, 255, 0.12);
-  backdrop-filter: blur(12px);
-  -webkit-backdrop-filter: blur(12px);
-  border: none;
+  background: rgba(255, 255, 255, 0.15);
+  backdrop-filter: blur(16px);
+  -webkit-backdrop-filter: blur(16px);
+  border: 1px solid rgba(255, 255, 255, 0.2);
   color: #ffffff;
   width: 36px;
   height: 36px;
@@ -78,11 +96,11 @@
   display: flex;
   align-items: center;
   justify-content: center;
-  transition: background 0.2s, transform 0.2s;
+  transition: all 0.2s ease;
 }
 
 .reels-close-btn:hover {
-  background: rgba(255, 255, 255, 0.25);
+  background: rgba(255, 255, 255, 0.3);
   transform: scale(1.08);
 }
 
@@ -91,6 +109,7 @@
   position: relative;
   z-index: 1;
   flex: 1;
+  height: 100%;
   overflow-y: scroll;
   scroll-snap-type: y mandatory;
   -webkit-overflow-scrolling: touch;
@@ -134,8 +153,8 @@
 /* Big Center Heart Animation on Double-Tap */
 @keyframes doubleTapPop {
   0% { transform: translate(-50%, -50%) scale(0); opacity: 0; }
-  50% { transform: translate(-50%, -50%) scale(1.3); opacity: 1; }
-  80% { transform: translate(-50%, -50%) scale(1); opacity: 0.9; }
+  50% { transform: translate(-50%, -50%) scale(1.35); opacity: 1; }
+  80% { transform: translate(-50%, -50%) scale(1); opacity: 0.95; }
   100% { transform: translate(-50%, -50%) scale(1.4); opacity: 0; }
 }
 
@@ -143,19 +162,49 @@
   position: absolute;
   top: 50%;
   left: 50%;
-  z-index: 12;
+  z-index: 14;
   pointer-events: none;
-  animation: doubleTapPop 0.8s cubic-bezier(0.175, 0.885, 0.32, 1.275) forwards;
+  animation: doubleTapPop 0.75s cubic-bezier(0.175, 0.885, 0.32, 1.275) forwards;
 }
 
 .reel-double-tap-heart svg {
-  width: 90px;
-  height: 90px;
+  width: 96px;
+  height: 96px;
   fill: #FF3040;
-  filter: drop-shadow(0 4px 20px rgba(255, 48, 64, 0.6));
+  filter: drop-shadow(0 6px 24px rgba(255, 48, 64, 0.7));
 }
 
-/* Center Play / Volume Overlay Ring */
+/* Audio Status Toast in Center of Video */
+.reel-audio-toast {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%) scale(0.85);
+  z-index: 15;
+  background: rgba(0, 0, 0, 0.75);
+  backdrop-filter: blur(16px);
+  -webkit-backdrop-filter: blur(16px);
+  border: 1px solid rgba(255, 255, 255, 0.2);
+  color: #ffffff;
+  padding: 0.65rem 1.2rem;
+  border-radius: 50px;
+  font-size: 0.9rem;
+  font-weight: 700;
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  pointer-events: none;
+  opacity: 0;
+  transition: transform 0.2s cubic-bezier(0.175, 0.885, 0.32, 1.275), opacity 0.2s ease;
+  box-shadow: 0 8px 24px rgba(0,0,0,0.5);
+}
+
+.reel-audio-toast.show {
+  transform: translate(-50%, -50%) scale(1);
+  opacity: 1;
+}
+
+/* Center Play / Pause Indicator */
 .reel-play-icon {
   position: absolute;
   top: 50%;
@@ -165,7 +214,7 @@
   width: 68px;
   height: 68px;
   border-radius: 50%;
-  background: rgba(0, 0, 0, 0.55);
+  background: rgba(0, 0, 0, 0.6);
   backdrop-filter: blur(10px);
   -webkit-backdrop-filter: blur(10px);
   color: #ffffff;
@@ -187,6 +236,16 @@
   opacity: 0;
 }
 
+/* ── Long-Press Clean View Mode ────────────────────────── */
+.reel-item.clean-view .reel-bottom-overlay,
+.reel-item.clean-view .reel-actions,
+.reel-item.clean-view .reel-progress-bar,
+.reel-item.clean-view .reels-topbar {
+  opacity: 0 !important;
+  pointer-events: none !important;
+  transition: opacity 0.2s ease;
+}
+
 /* ── Bottom Overlay ─────────────────────────────────────── */
 .reel-bottom-overlay {
   position: absolute;
@@ -194,9 +253,10 @@
   left: 0;
   right: 0;
   z-index: 8;
-  background: linear-gradient(to top, rgba(0,0,0,0.85) 0%, rgba(0,0,0,0.4) 60%, transparent 100%);
-  padding: 2.2rem 4.8rem 1.4rem 1.1rem;
+  background: linear-gradient(to top, rgba(0,0,0,0.92) 0%, rgba(0,0,0,0.5) 55%, transparent 100%);
+  padding: 2.4rem 4.8rem 1.4rem 1.1rem;
   pointer-events: none;
+  transition: opacity 0.2s ease;
 }
 
 /* Profile Row with Instagram Gradient Story Ring */
@@ -210,8 +270,8 @@
 
 .reel-user-avatar-wrap {
   position: relative;
-  width: 38px;
-  height: 38px;
+  width: 40px;
+  height: 40px;
   border-radius: 50%;
   padding: 2.5px;
   background: linear-gradient(45deg, #f09433 0%, #e6683c 25%, #dc2743 50%, #cc2366 75%, #bc1888 100%);
@@ -237,11 +297,31 @@
 }
 
 .reel-username {
-  font-weight: 600;
-  font-size: 0.92rem;
+  font-weight: 700;
+  font-size: 0.95rem;
   color: #ffffff;
   letter-spacing: -0.01em;
-  text-shadow: 0 1px 3px rgba(0,0,0,0.6);
+  text-shadow: 0 1px 4px rgba(0,0,0,0.7);
+}
+
+.reel-follow-btn {
+  background: rgba(255, 255, 255, 0.18);
+  backdrop-filter: blur(8px);
+  border: 1px solid rgba(255, 255, 255, 0.35);
+  color: #ffffff;
+  font-size: 0.76rem;
+  font-weight: 700;
+  padding: 0.25rem 0.75rem;
+  border-radius: 50px;
+  cursor: pointer;
+  transition: all 0.2s ease;
+  line-height: 1.2;
+}
+
+.reel-follow-btn.following {
+  background: rgba(255, 255, 255, 0.9);
+  color: #000000;
+  border-color: #ffffff;
 }
 
 .reel-description-box {
@@ -259,7 +339,7 @@
   -webkit-line-clamp: 2;
   -webkit-box-orient: vertical;
   overflow: hidden;
-  text-shadow: 0 1px 3px rgba(0,0,0,0.6);
+  text-shadow: 0 1px 3px rgba(0,0,0,0.7);
 }
 
 .reel-description.expanded {
@@ -270,8 +350,8 @@
 
 .reel-more-btn {
   font-size: 0.82rem;
-  font-weight: 600;
-  color: rgba(255, 255, 255, 0.6);
+  font-weight: 700;
+  color: rgba(255, 255, 255, 0.65);
   background: none;
   border: none;
   cursor: pointer;
@@ -281,41 +361,37 @@
 
 .reel-more-btn:hover { color: #ffffff; }
 
-/* Liked by count line */
-.reel-liked-by-text {
-  font-size: 0.78rem;
-  color: rgba(255, 255, 255, 0.75);
-  font-weight: 500;
-  pointer-events: all;
-  margin-top: 0.2rem;
-  text-shadow: 0 1px 3px rgba(0,0,0,0.6);
-}
-
 /* Audio Track Line */
 .reel-audio-row {
   display: flex;
   align-items: center;
-  gap: 0.4rem;
+  gap: 0.45rem;
   pointer-events: all;
-  margin-top: 0.4rem;
-  max-width: 240px;
+  margin-top: 0.45rem;
+  max-width: 250px;
 }
 
 .reel-audio-icon-svg {
-  width: 13px;
-  height: 13px;
-  color: rgba(255,255,255,0.85);
+  width: 14px;
+  height: 14px;
+  color: rgba(255,255,255,0.9);
   flex-shrink: 0;
+  animation: notePulse 2s ease-in-out infinite;
+}
+
+@keyframes notePulse {
+  0%, 100% { transform: scale(1); }
+  50% { transform: scale(1.18); }
 }
 
 .reel-audio-text {
-  font-size: 0.78rem;
+  font-size: 0.8rem;
   font-weight: 500;
-  color: rgba(255, 255, 255, 0.85);
+  color: rgba(255, 255, 255, 0.9);
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
-  text-shadow: 0 1px 3px rgba(0,0,0,0.6);
+  text-shadow: 0 1px 3px rgba(0,0,0,0.7);
 }
 
 /* ── Progress Bar ───────────────────────────────────────── */
@@ -324,15 +400,15 @@
   bottom: 0;
   left: 0;
   right: 0;
-  height: 2.5px;
-  background: rgba(255, 255, 255, 0.2);
+  height: 3px;
+  background: rgba(255, 255, 255, 0.25);
   z-index: 15;
   cursor: pointer;
-  transition: height 0.15s ease;
+  transition: height 0.15s ease, opacity 0.2s ease;
 }
 
 .reel-progress-bar:hover {
-  height: 5px;
+  height: 6px;
 }
 
 .reel-progress-fill {
@@ -342,7 +418,7 @@
   transition: width 0.1s linear;
 }
 
-/* ── Right Action Sidebar (SVG Vector Icons — NO EMOJIS) ── */
+/* ── Right Action Sidebar ───────────────────────────────── */
 .reel-actions {
   position: absolute;
   right: 0.75rem;
@@ -352,6 +428,7 @@
   flex-direction: column;
   align-items: center;
   gap: 1.35rem;
+  transition: opacity 0.2s ease;
 }
 
 .reel-action-btn {
@@ -375,27 +452,27 @@
   display: flex;
   align-items: center;
   justify-content: center;
-  width: 38px;
-  height: 38px;
+  width: 40px;
+  height: 40px;
 }
 
 .reel-icon-svg {
   width: 28px;
   height: 28px;
   color: #ffffff;
-  filter: drop-shadow(0 2px 6px rgba(0,0,0,0.5));
+  filter: drop-shadow(0 2px 8px rgba(0,0,0,0.6));
   transition: color 0.2s, fill 0.2s, transform 0.2s;
 }
 
 .reel-action-btn.liked .reel-icon-svg {
   color: #FF3040;
   fill: #FF3040;
-  filter: drop-shadow(0 2px 10px rgba(255, 48, 64, 0.5));
+  filter: drop-shadow(0 2px 12px rgba(255, 48, 64, 0.6));
 }
 
 @keyframes heartPop {
   0% { transform: scale(1); }
-  50% { transform: scale(1.35); }
+  50% { transform: scale(1.4); }
   100% { transform: scale(1); }
 }
 
@@ -405,40 +482,58 @@
 
 .reel-action-label {
   font-size: 0.75rem;
-  font-weight: 600;
+  font-weight: 700;
   color: #ffffff;
   line-height: 1;
   text-shadow: 0 1px 4px rgba(0,0,0,0.8);
 }
 
-/* Audio Thumbnail Box (Bottom Right) */
-.reel-audio-thumb-box {
-  width: 30px;
-  height: 30px;
-  border-radius: 6px;
-  border: 2px solid rgba(255, 255, 255, 0.9);
-  overflow: hidden;
-  box-shadow: 0 2px 8px rgba(0,0,0,0.6);
-  margin-top: 0.2rem;
+/* Spinning Vinyl Disc (Bottom Right) */
+@keyframes spinDisc {
+  from { transform: rotate(0deg); }
+  to { transform: rotate(360deg); }
 }
 
-.reel-audio-thumb-box img {
+.reel-audio-disc-wrap {
+  position: relative;
+  width: 34px;
+  height: 34px;
+  margin-top: 0.2rem;
+  cursor: pointer;
+}
+
+.reel-audio-disc {
+  width: 100%;
+  height: 100%;
+  border-radius: 50%;
+  border: 2px solid rgba(255, 255, 255, 0.95);
+  background: #111111;
+  overflow: hidden;
+  box-shadow: 0 4px 12px rgba(0,0,0,0.7);
+  animation: spinDisc 3.5s linear infinite;
+}
+
+.reel-audio-disc img {
   width: 100%;
   height: 100%;
   object-fit: cover;
-  display: block;
+  border-radius: 50%;
 }
 
-/* ── Mute Button ────────────────────────────────────────── */
+.reel-item.paused .reel-audio-disc {
+  animation-play-state: paused;
+}
+
+/* ── Mute Button Top Right ──────────────────────────────── */
 .reel-mute-btn {
   position: absolute;
-  top: 4.8rem;
-  right: 1.1rem;
-  z-index: 15;
+  top: 1.1rem;
+  right: 4.2rem;
+  z-index: 25;
   background: rgba(0, 0, 0, 0.55);
-  backdrop-filter: blur(10px);
-  -webkit-backdrop-filter: blur(10px);
-  border: none;
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  border: 1px solid rgba(255, 255, 255, 0.18);
   color: #ffffff;
   width: 36px;
   height: 36px;
@@ -447,31 +542,31 @@
   display: flex;
   align-items: center;
   justify-content: center;
-  transition: background 0.2s, transform 0.2s;
+  transition: all 0.2s ease;
 }
 
 .reel-mute-btn:hover {
-  background: rgba(0, 0, 0, 0.75);
+  background: rgba(0, 0, 0, 0.78);
   transform: scale(1.08);
 }
 
 /* ── Toast Alert ────────────────────────────────────────── */
 .reels-toast {
   position: fixed;
-  top: 5rem;
+  top: 4.5rem;
   left: 50%;
   transform: translateX(-50%) translateY(-15px);
   z-index: 100005;
-  background: rgba(26, 26, 26, 0.95);
+  background: rgba(20, 20, 20, 0.95);
   backdrop-filter: blur(16px);
   -webkit-backdrop-filter: blur(16px);
-  border: 1px solid rgba(255, 255, 255, 0.12);
+  border: 1px solid rgba(255, 255, 255, 0.15);
   color: #ffffff;
   font-size: 0.85rem;
-  font-weight: 600;
-  padding: 0.6rem 1.3rem;
+  font-weight: 700;
+  padding: 0.6rem 1.4rem;
   border-radius: 50px;
-  box-shadow: 0 8px 24px rgba(0,0,0,0.6);
+  box-shadow: 0 10px 30px rgba(0,0,0,0.7);
   opacity: 0;
   pointer-events: none;
   transition: all 0.25s ease;
@@ -489,14 +584,14 @@
   left: 0;
   right: 0;
   z-index: 100001;
-  background: #181818;
-  border-top: 1px solid rgba(255,255,255,0.1);
-  border-radius: 20px 20px 0 0;
+  background: #1c1c1e;
+  border-top: 1px solid rgba(255,255,255,0.12);
+  border-radius: 24px 24px 0 0;
   padding: 1rem 1.2rem 0;
-  max-height: 68vh;
+  max-height: 70vh;
   display: flex;
   flex-direction: column;
-  box-shadow: 0 -8px 30px rgba(0,0,0,0.9);
+  box-shadow: 0 -12px 40px rgba(0,0,0,0.95);
   transition: bottom 0.32s cubic-bezier(0.22, 1, 0.36, 1);
 }
 
@@ -505,16 +600,16 @@
 }
 
 .drawer-handle {
-  width: 38px;
+  width: 40px;
   height: 4px;
-  background: rgba(255, 255, 255, 0.25);
+  background: rgba(255, 255, 255, 0.3);
   border-radius: 2px;
   margin: 0 auto 0.9rem;
 }
 
 .drawer-title {
   font-weight: 700;
-  font-size: 0.95rem;
+  font-size: 1rem;
   color: #ffffff;
   margin-bottom: 0.9rem;
   display: flex;
@@ -558,14 +653,14 @@
 }
 
 .drawer-comment-avatar {
-  width: 32px;
-  height: 32px;
+  width: 34px;
+  height: 34px;
   border-radius: 50%;
-  background: #333333;
+  background: linear-gradient(135deg, #5B3A66, #F0B93D);
   display: flex;
   align-items: center;
   justify-content: center;
-  font-size: 0.8rem;
+  font-size: 0.85rem;
   font-weight: 700;
   color: #ffffff;
   flex-shrink: 0;
@@ -576,43 +671,65 @@
 }
 
 .drawer-comment-name {
-  font-weight: 600;
-  font-size: 0.82rem;
+  font-weight: 700;
+  font-size: 0.85rem;
   color: #ffffff;
   margin-bottom: 0.15rem;
 }
 
 .drawer-comment-text {
-  font-size: 0.85rem;
-  color: rgba(255, 255, 255, 0.88);
+  font-size: 0.88rem;
+  color: rgba(255, 255, 255, 0.9);
   line-height: 1.4;
 }
 
 .drawer-comment-time {
-  font-size: 0.7rem;
-  color: rgba(255, 255, 255, 0.4);
+  font-size: 0.72rem;
+  color: rgba(255, 255, 255, 0.45);
   margin-top: 0.2rem;
 }
 
 .drawer-no-comments {
   text-align: center;
-  color: rgba(255, 255, 255, 0.4);
-  font-size: 0.88rem;
-  padding: 2rem 0;
+  color: rgba(255, 255, 255, 0.45);
+  font-size: 0.9rem;
+  padding: 2.2rem 0;
+  font-weight: 500;
+}
+
+/* Quick Emoji Reaction Bar */
+.drawer-quick-emojis {
+  display: flex;
+  align-items: center;
+  justify-content: space-around;
+  padding: 0.6rem 0.2rem 0.2rem;
+  border-top: 1px solid rgba(255, 255, 255, 0.08);
+}
+
+.drawer-quick-emojis button {
+  background: none;
+  border: none;
+  font-size: 1.35rem;
+  cursor: pointer;
+  transition: transform 0.15s ease;
+  padding: 0.2rem;
+}
+
+.drawer-quick-emojis button:hover {
+  transform: scale(1.3);
 }
 
 .drawer-input-row {
   display: flex;
   gap: 0.6rem;
-  padding: 0.8rem 0 1.2rem;
+  padding: 0.6rem 0 1.2rem;
   align-items: center;
-  border-top: 1px solid rgba(255, 255, 255, 0.08);
 }
 
 .drawer-name-input,
 .drawer-comment-input {
-  background: #262626;
-  border: 1px solid rgba(255, 255, 255, 0.12);
+  background: #2c2c2e;
+  border: 1px solid rgba(255, 255, 255, 0.15);
   border-radius: 22px;
   color: #ffffff;
   font-size: 0.88rem;
@@ -631,13 +748,13 @@
 
 .drawer-name-input::placeholder,
 .drawer-comment-input::placeholder {
-  color: rgba(255, 255, 255, 0.4);
+  color: rgba(255, 255, 255, 0.45);
 }
 
 .drawer-name-input:focus,
 .drawer-comment-input:focus {
-  border-color: rgba(255, 255, 255, 0.35);
-  background: #303030;
+  border-color: rgba(255, 255, 255, 0.4);
+  background: #363638;
 }
 
 .drawer-send-btn {
@@ -665,7 +782,7 @@
   fill: #000000;
 }
 
-/* ── Reel Dot Nav & Arrows ──────────────────────────────── */
+/* ── Reel Dot Nav & Backdrop ────────────────────────────── */
 .reels-dot-nav {
   position: absolute;
   right: 0.4rem;
@@ -770,7 +887,7 @@
   to { transform: rotate(360deg); }
 }
 
-/* ── Desktop Widescreen Layout ───────────────────────────── */
+/* ── Desktop Widescreen Layout (Instagram Web Style) ─────── */
 @media (min-width: 768px) {
   .reels-cinema-bg {
     display: block;
@@ -778,25 +895,27 @@
 
   .reels-stack {
     display: flex;
-    justify-content: center;
-    align-items: flex-start;
+    flex-direction: column;
+    align-items: center;
+    padding: 18px 0;
   }
 
   .reel-item {
-    max-width: 420px;
-    margin: 0 auto;
+    width: 400px;
+    height: 720px;
+    max-height: calc(100vh - 36px);
+    margin: 0 auto 24px auto;
     border-radius: 20px;
-    height: calc(100vh - 36px);
-    margin-top: 18px;
-    box-shadow: 0 16px 48px rgba(0,0,0,0.9), 0 0 0 1px rgba(255,255,255,0.1);
+    box-shadow: 0 20px 60px rgba(0,0,0,0.9), 0 0 0 1px rgba(255,255,255,0.12);
+    flex-shrink: 0;
   }
 
   .reel-comment-drawer {
-    max-width: 420px;
+    width: 400px;
     left: 50%;
     transform: translateX(-50%);
     bottom: -100%;
-    border-radius: 20px 20px 0 0;
+    border-radius: 24px 24px 0 0;
   }
 
   .reel-comment-drawer.open {
@@ -805,15 +924,13 @@
   }
 
   .reels-topbar {
-    max-width: 420px;
+    width: 400px;
     left: 50%;
     transform: translateX(-50%);
     border-radius: 20px 20px 0 0;
     top: 18px;
   }
 
-  .reels-nav-arrow--up { top: 5.5rem; left: calc(50% + 240px); }
-  .reels-nav-arrow--down { bottom: 2.5rem; left: calc(50% + 240px); }
-  .reels-dot-nav { right: calc(50% - 230px); }
-  .reel-mute-btn { top: 5.5rem; right: calc(50% - 195px); }
+  .reels-dot-nav { right: calc(50% - 220px); }
+  .reel-mute-btn { top: 1.1rem; right: 4.2rem; }
 }

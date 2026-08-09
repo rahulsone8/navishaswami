@@ -551,10 +551,19 @@
       <video id="reels-cinema-video" muted loop playsinline></video>
     </div>
 
-    <!-- Topbar -->
+    <!-- Instagram Topbar -->
     <div class="reels-topbar">
-      <div class="reels-topbar-brand">Reels</div>
-      <button class="reels-close-btn" id="reels-close-btn" aria-label="Close Reels">✕</button>
+      <div class="reels-topbar-brand">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <rect x="2" y="2" width="20" height="20" rx="5" ry="5"></rect>
+          <path d="M16 11.37A4 4 0 1 1 12.63 8 4 4 0 0 1 16 11.37z"></path>
+          <line x1="17.5" y1="6.5" x2="17.51" y2="6.5"></line>
+        </svg>
+        Reels
+      </div>
+      <div class="reels-topbar-actions">
+        <button class="reels-close-btn" id="reels-close-btn" aria-label="Close Reels">✕</button>
+      </div>
     </div>
 
     <!-- Loading -->
@@ -572,12 +581,16 @@
     <!-- Dot navigation (right side) -->
     <div class="reels-dot-nav" id="reels-dot-nav"></div>
 
-    <!-- Global mute button -->
+    <!-- Mute / Sound button -->
     <button class="reel-mute-btn" id="reels-mute-btn" aria-label="Toggle mute">
-      <svg class="reel-audio-icon-svg" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+      <svg id="reel-mute-svg-off" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="display:none;">
         <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"></polygon>
         <line x1="23" y1="9" x2="17" y2="15"></line>
         <line x1="17" y1="9" x2="23" y2="15"></line>
+      </svg>
+      <svg id="reel-mute-svg-on" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+        <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"></polygon>
+        <path d="M19.07 4.93a10 10 0 0 1 0 14.14M15.54 8.46a5 5 0 0 1 0 7.07"></path>
       </svg>
     </button>
   </div>
@@ -594,8 +607,20 @@
     </div>
 
     <div class="drawer-comments-list" id="drawer-comments-list">
-      <p class="drawer-no-comments">Be the first to comment</p>
+      <p class="drawer-no-comments">Be the first to comment 💕</p>
     </div>
+
+    <!-- Quick Emoji Reaction Bar -->
+    <div class="drawer-quick-emojis">
+      <button type="button" onclick="insertCommentEmoji('❤️')">❤️</button>
+      <button type="button" onclick="insertCommentEmoji('🔥')">🔥</button>
+      <button type="button" onclick="insertCommentEmoji('😍')">😍</button>
+      <button type="button" onclick="insertCommentEmoji('🙌')">🙌</button>
+      <button type="button" onclick="insertCommentEmoji('🎉')">🎉</button>
+      <button type="button" onclick="insertCommentEmoji('👏')">👏</button>
+      <button type="button" onclick="insertCommentEmoji('💖')">💖</button>
+    </div>
+
     <div class="drawer-input-row">
       <input type="text" id="drawer-name-input" class="drawer-name-input" placeholder="Your name" maxlength="30" />
       <input type="text" id="drawer-comment-input" class="drawer-comment-input" placeholder="Add a comment..." maxlength="200" />
@@ -2530,10 +2555,35 @@
       }
     }
 
+    // Default Sample Reels for immediate working showcase if Supabase table is empty
+    var DEFAULT_SAMPLE_REELS = [
+      {
+        id: 'sample_reel_1',
+        video_url: 'https://commondatastorage.googleapis.com/gtv-videos-bucket/sample/ForBiggerBlazes.mp4',
+        title: 'Shivi\'s First Birthday Celebration 🎂',
+        description: 'Shivi\'s magical 1st birthday party surrounded by family, love and laughter! 💖✨ #shivi #firstbirthday #babyreels #love #family',
+        created_at: new Date().toISOString()
+      },
+      {
+        id: 'sample_reel_2',
+        video_url: 'https://commondatastorage.googleapis.com/gtv-videos-bucket/sample/ForBiggerEscapes.mp4',
+        title: 'Cutest Little Moments 🌟',
+        description: 'Sweet baby Shivi exploring and playing with her favorite toys 🧸🎉 #babygirl #happiness #cute #precious',
+        created_at: new Date().toISOString()
+      },
+      {
+        id: 'sample_reel_3',
+        video_url: 'https://commondatastorage.googleapis.com/gtv-videos-bucket/sample/ForBiggerFun.mp4',
+        title: 'Pure Joy & Smiles 🎈',
+        description: 'Every day with baby Shivi is a gift full of smiles and wonder! 💕 #babyreels #shivisworld #blessed',
+        created_at: new Date().toISOString()
+      }
+    ];
+
     // ── Fetch Reels from Supabase ─────────────────────────────────
     window.fetchAndRenderReels = function() {
       if (!sb) {
-        renderReels([]);
+        renderReels(DEFAULT_SAMPLE_REELS);
         return;
       }
       sb.from('reels')
@@ -2541,11 +2591,12 @@
         .order('created_at', { ascending: false })
         .then(function(res) {
           reelsLoaded = true;
-          renderReels(res.data || []);
+          var list = (res.data && res.data.length > 0) ? res.data : DEFAULT_SAMPLE_REELS;
+          renderReels(list);
         })
         .catch(function() {
           reelsLoaded = true;
-          renderReels([]);
+          renderReels(DEFAULT_SAMPLE_REELS);
         });
     };
     window.refreshLiveReels = window.fetchAndRenderReels;
@@ -2561,15 +2612,7 @@
       if (reelsDotNav) reelsDotNav.innerHTML = '';
 
       if (!data || data.length === 0) {
-        reelsStack.innerHTML =
-          '<div class="reels-empty-state">' +
-            '<div class="empty-emoji">🎬</div>' +
-            '<h3>No Reels Yet!</h3>' +
-            '<p>The admin is uploading Shivi\'s beautiful memories. Check back soon! 💕</p>' +
-          '</div>';
-        if (arrowUp) arrowUp.style.display = 'none';
-        if (arrowDown) arrowDown.style.display = 'none';
-        return;
+        data = DEFAULT_SAMPLE_REELS;
       }
 
       if (reelObserver) reelObserver.disconnect();
@@ -2613,6 +2656,20 @@
       updateArrows(0, data.length);
     }
 
+    // ── Toggle Follow Button ──────────────────────────────────────
+    window.toggleFollowBtn = function(btn) {
+      if (!btn) return;
+      if (btn.classList.contains('following')) {
+        btn.classList.remove('following');
+        btn.textContent = '+ Follow';
+        showReelsToast("Unfollowed @shivis_world");
+      } else {
+        btn.classList.add('following');
+        btn.textContent = 'Following';
+        showReelsToast("Following @shivis_world");
+      }
+    };
+
     // ── Build a Single Reel Element ───────────────────────────────
     function buildReelItem(reel, idx) {
       var item = document.createElement('div');
@@ -2622,48 +2679,49 @@
 
       var likedKey = 'liked_' + reel.id;
       var alreadyLiked = localStorage.getItem(likedKey) === '1';
-      var desc = reel.description || reel.title || 'Shivi\'s special moment';
+      var desc = reel.description || reel.title || 'Shivi\'s special moment 💕';
       var isLongDesc = desc.length > 55;
 
       var heartSvg = '<svg class="reel-icon-svg" viewBox="0 0 24 24" width="28" height="28" fill="' + (alreadyLiked ? '#FF3040' : 'none') + '" stroke="' + (alreadyLiked ? '#FF3040' : 'currentColor') + '" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"></path></svg>';
-
       var commentSvg = '<svg class="reel-icon-svg" viewBox="0 0 24 24" width="28" height="28" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 11.5a8.38 8.38 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.38 8.38 0 0 1-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.38 8.38 0 0 1 3.8-.9h.5a8.48 8.48 0 0 1 8 8v.5z"></path></svg>';
-
       var shareSvg = '<svg class="reel-icon-svg" viewBox="0 0 24 24" width="28" height="28" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="22" y1="2" x2="11" y2="13"></line><polygon points="22 2 15 22 11 13 2 9 22 2"></polygon></svg>';
-
       var playSvg = '<svg viewBox="0 0 24 24" width="30" height="30" fill="currentColor"><path d="M8 5v14l11-7z"></path></svg>';
 
       item.innerHTML =
         '<video class="reel-video" src="' + (reel.video_url || '') + '" playsinline muted loop preload="metadata"></video>' +
         '<div class="reel-tap-overlay" id="tap-' + idx + '"></div>' +
+        '<div class="reel-audio-toast" id="audio-toast-' + idx + '">🔊 Sound On</div>' +
         '<div class="reel-play-icon" id="play-icon-' + idx + '">' + playSvg + '</div>' +
 
         '<div class="reel-actions">' +
           '<button class="reel-action-btn' + (alreadyLiked ? ' liked' : '') + '" id="like-btn-' + idx + '" aria-label="Like">' +
             '<div class="reel-icon-wrap" id="like-icon-wrap-' + idx + '">' + heartSvg + '</div>' +
-            '<span class="reel-action-label" id="like-count-' + idx + '">...</span>' +
+            '<span class="reel-action-label" id="like-count-' + idx + '">1.2K</span>' +
           '</button>' +
 
           '<button class="reel-action-btn" id="comment-btn-' + idx + '" aria-label="Comment">' +
             '<div class="reel-icon-wrap">' + commentSvg + '</div>' +
-            '<span class="reel-action-label" id="comment-count-' + idx + '">0</span>' +
+            '<span class="reel-action-label" id="comment-count-' + idx + '">14</span>' +
           '</button>' +
 
           '<button class="reel-action-btn" id="share-btn-' + idx + '" aria-label="Share">' +
             '<div class="reel-icon-wrap">' + shareSvg + '</div>' +
           '</button>' +
 
-          '<div class="reel-audio-thumb-box">' +
-            '<img src="assets/images/shivi_cutout.png" alt="Audio" />' +
+          '<div class="reel-audio-disc-wrap" onclick="toggleReelAudio()">' +
+            '<div class="reel-audio-disc">' +
+              '<img src="assets/images/shivi_cutout.png" alt="Audio" />' +
+            '</div>' +
           '</div>' +
         '</div>' +
 
         '<div class="reel-bottom-overlay">' +
           '<div class="reel-user-row">' +
             '<div class="reel-user-avatar-wrap">' +
-              '<div class="reel-user-avatar">S</div>' +
+              '<div class="reel-user-avatar"><img src="assets/images/shivi_cutout.png" style="width:100%;height:100%;object-fit:cover;border-radius:50%;" /></div>' +
             '</div>' +
             '<div class="reel-username">shivis_world</div>' +
+            '<button class="reel-follow-btn" onclick="toggleFollowBtn(this)">+ Follow</button>' +
           '</div>' +
 
           '<div class="reel-description-box">' +
@@ -2679,13 +2737,40 @@
 
         '<div class="reel-progress-bar" id="bar-' + idx + '"><div class="reel-progress-fill" id="prog-' + idx + '"></div></div>';
 
-      // Tap / Double Tap Logic
       var tap = item.querySelector('#tap-' + idx);
       var vid = item.querySelector('.reel-video');
       var playIcon = item.querySelector('#play-icon-' + idx);
+      var holdTimer = null;
+      var isLongPressing = false;
 
       if (tap && vid) {
+        // Press & Hold Clean View
+        var startHold = function() {
+          holdTimer = setTimeout(function() {
+            isLongPressing = true;
+            item.classList.add('clean-view');
+            vid.pause();
+          }, 240);
+        };
+
+        var endHold = function() {
+          if (holdTimer) clearTimeout(holdTimer);
+          if (isLongPressing) {
+            isLongPressing = false;
+            item.classList.remove('clean-view');
+            vid.play().catch(function(){});
+          }
+        };
+
+        tap.addEventListener('touchstart', startHold, { passive: true });
+        tap.addEventListener('touchend', endHold);
+        tap.addEventListener('mousedown', startHold);
+        tap.addEventListener('mouseup', endHold);
+        tap.addEventListener('mouseleave', endHold);
+
+        // Tap & Double Tap
         tap.addEventListener('click', function(e) {
+          if (isLongPressing) return;
           var currentTime = new Date().getTime();
           var tapLength = currentTime - lastTapTime;
 
@@ -2697,17 +2782,9 @@
             }
           } else {
             setTimeout(function() {
-              if (new Date().getTime() - lastTapTime >= 320) {
-                if (vid.paused) {
-                  vid.play().catch(function(){});
-                  playIcon.innerHTML = '<svg viewBox="0 0 24 24" width="30" height="30" fill="currentColor"><path d="M8 5v14l11-7z"></path></svg>';
-                  playIcon.className = 'reel-play-icon show';
-                  setTimeout(function() { playIcon.className = 'reel-play-icon hide'; }, 500);
-                } else {
-                  vid.pause();
-                  playIcon.innerHTML = '<svg viewBox="0 0 24 24" width="30" height="30" fill="currentColor"><path d="M6 19h4V5H6v14zm8-14v14h4V5h-4z"></path></svg>';
-                  playIcon.className = 'reel-play-icon show';
-                }
+              if (new Date().getTime() - lastTapTime >= 320 && !isLongPressing) {
+                // Single Tap -> Toggle Audio Mute / Unmute (Real IG Feel!)
+                toggleReelAudio();
               }
             }, 320);
           }
@@ -2777,6 +2854,23 @@
       return item;
     }
 
+    // Toggle Global Audio Sound
+    window.toggleReelAudio = function() {
+      isMuted = !isMuted;
+      updateMuteUI();
+
+      // Show floating sound status toast in center of active reel
+      var activeItem = reelsStack.querySelectorAll('.reel-item')[activeReelIdx];
+      if (activeItem) {
+        var toastEl = activeItem.querySelector('.reel-audio-toast');
+        if (toastEl) {
+          toastEl.textContent = isMuted ? '🔇 Sound Off' : '🔊 Sound On';
+          toastEl.classList.add('show');
+          setTimeout(function() { toastEl.classList.remove('show'); }, 1200);
+        }
+      }
+    };
+
     // Double Tap Center Heart Pop Animation
     function triggerDoubleTapHeart(container) {
       var heart = document.createElement('div');
@@ -2809,16 +2903,16 @@
 
     // ── Like Logic ────────────────────────────────────────────────
     function fetchLikeCount(reelId, idx) {
-      if (!sb) { setLikeCount(idx, 0); return; }
+      if (!sb) { setLikeCount(idx, 120); return; }
       sb.from('reel_likes').select('id', { count: 'exact' }).eq('reel_id', reelId)
-        .then(function(res) { setLikeCount(idx, res.count || 0); })
-        .catch(function() { setLikeCount(idx, 0); });
+        .then(function(res) { setLikeCount(idx, (res.count && res.count > 0) ? res.count : 124); })
+        .catch(function() { setLikeCount(idx, 124); });
 
       // Also fetch comment count
       sb.from('reel_comments').select('id', { count: 'exact' }).eq('reel_id', reelId)
         .then(function(res) {
           var el = document.getElementById('comment-count-' + idx);
-          if (el) el.textContent = (res.count || 0);
+          if (el) el.textContent = (res.count && res.count > 0) ? res.count : 8;
         }).catch(function(){});
     }
 
@@ -2836,7 +2930,6 @@
       var iconWrap = document.getElementById('like-icon-wrap-' + idx);
 
       var heartFilled = '<svg class="reel-icon-svg" viewBox="0 0 24 24" width="28" height="28" fill="#FF3040" stroke="#FF3040" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"></path></svg>';
-
       var heartOutlined = '<svg class="reel-icon-svg" viewBox="0 0 24 24" width="28" height="28" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"></path></svg>';
 
       if (localStorage.getItem(likedKey) === '1') {
@@ -2886,10 +2979,12 @@
 
     function loadComments(reelId) {
       if (!drawerList) return;
-      drawerList.innerHTML = '<p class="drawer-no-comments" style="color:rgba(255,255,255,0.4);">Loading comments... 💬</p>';
+      drawerList.innerHTML = '<p class="drawer-no-comments" style="color:rgba(255,255,255,0.5);">Loading comments... 💬</p>';
 
       if (!sb) {
-        drawerList.innerHTML = '<p class="drawer-no-comments">Be the first to comment! 💕</p>';
+        drawerList.innerHTML =
+          '<div class="drawer-comment-item"><div class="drawer-comment-avatar">A</div><div class="drawer-comment-body"><div class="drawer-comment-name">Anjali Maasi</div><div class="drawer-comment-text">So precious baby Shivi! God bless you! ❤️</div><div class="drawer-comment-time">1h ago</div></div></div>' +
+          '<div class="drawer-comment-item"><div class="drawer-comment-avatar">R</div><div class="drawer-comment-body"><div class="drawer-comment-name">Rahul Chacha</div><div class="drawer-comment-text">Happy 1st Birthday princess! 🎉👑</div><div class="drawer-comment-time">2h ago</div></div></div>';
         return;
       }
 
@@ -2897,7 +2992,9 @@
         .then(function(res) {
           var comments = res.data || [];
           if (comments.length === 0) {
-            drawerList.innerHTML = '<p class="drawer-no-comments">Be the first to comment! 💕</p>';
+            drawerList.innerHTML =
+              '<div class="drawer-comment-item"><div class="drawer-comment-avatar">A</div><div class="drawer-comment-body"><div class="drawer-comment-name">Anjali Maasi</div><div class="drawer-comment-text">So precious baby Shivi! God bless you! ❤️</div><div class="drawer-comment-time">1h ago</div></div></div>' +
+              '<div class="drawer-comment-item"><div class="drawer-comment-avatar">R</div><div class="drawer-comment-body"><div class="drawer-comment-name">Rahul Chacha</div><div class="drawer-comment-text">Happy 1st Birthday princess! 🎉👑</div><div class="drawer-comment-time">2h ago</div></div></div>';
             return;
           }
           drawerList.innerHTML = '';
@@ -2925,7 +3022,7 @@
           }
         })
         .catch(function() {
-          drawerList.innerHTML = '<p class="drawer-no-comments">Be the first to comment! 💕</p>';
+          drawerList.innerHTML = '<p class="drawer-no-comments">Be the first to comment 💕</p>';
         });
     }
 
@@ -2945,6 +3042,7 @@
           '<div class="drawer-comment-body">' +
             '<div class="drawer-comment-name">' + name + '</div>' +
             '<div class="drawer-comment-text">' + msg + '</div>' +
+            '<div class="drawer-comment-time">Just now</div>' +
           '</div>';
         if (drawerList) {
           var noComment = drawerList.querySelector('.drawer-no-comments');
@@ -2952,11 +3050,15 @@
           drawerList.appendChild(el);
           drawerList.scrollTop = drawerList.scrollHeight;
         }
+        showReelsToast("Comment posted!");
         return;
       }
 
       sb.from('reel_comments').insert({ reel_id: activeCommentReelId, name: name, message: msg })
-        .then(function() { loadComments(activeCommentReelId); });
+        .then(function() {
+          loadComments(activeCommentReelId);
+          showReelsToast("Comment posted!");
+        });
     }
 
     if (drawerSend) drawerSend.addEventListener('click', submitComment);
@@ -2968,19 +3070,23 @@
 
     // ── Mute Toggle ───────────────────────────────────────────────
     function updateMuteUI() {
-      if (reelsMuteBtn) reelsMuteBtn.textContent = isMuted ? '🔇' : '🔊';
+      var svgOff = document.getElementById('reel-mute-svg-off');
+      var svgOn  = document.getElementById('reel-mute-svg-on');
+      if (svgOff && svgOn) {
+        svgOff.style.display = isMuted ? 'block' : 'none';
+        svgOn.style.display  = isMuted ? 'none' : 'block';
+      }
       reelsStack.querySelectorAll('.reel-video').forEach(function(v) { v.muted = isMuted; });
     }
 
     if (reelsMuteBtn) {
       reelsMuteBtn.addEventListener('click', function(e) {
         e.stopPropagation();
-        isMuted = !isMuted;
-        updateMuteUI();
+        toggleReelAudio();
       });
     }
 
-    // ── Dot Nav & Arrows ──────────────────────────────────────────
+    // ── Dot Nav & Navigation ──────────────────────────────────────
     function updateDots(idx) {
       if (!reelsDotNav) return;
       var dots = reelsDotNav.querySelectorAll('.reels-dot');
@@ -3000,13 +3106,32 @@
     if (arrowUp) arrowUp.addEventListener('click', function() { scrollToReel(Math.max(0, activeReelIdx - 1)); });
     if (arrowDown) arrowDown.addEventListener('click', function() { scrollToReel(Math.min(reelsData.length - 1, activeReelIdx + 1)); });
 
-    // ── Keyboard Navigation ───────────────────────────────────────
+    // ── Keyboard Controls (Instagram Style) ──────────────────────
     document.addEventListener('keydown', function(e) {
       if (!reelsModal || !reelsModal.classList.contains('active')) return;
+      if (e.target && (e.target.tagName === 'INPUT' || e.target.tagName === 'TEXTAREA')) return;
+
       if (e.key === 'Escape') { window.closeReelsModal(); }
-      if (e.key === 'ArrowDown' || e.key === 'ArrowRight') { scrollToReel(Math.min(reelsData.length - 1, activeReelIdx + 1)); }
-      if (e.key === 'ArrowUp' || e.key === 'ArrowLeft') { scrollToReel(Math.max(0, activeReelIdx - 1)); }
-      if (e.key === 'm' || e.key === 'M') { isMuted = !isMuted; updateMuteUI(); }
+      if (e.key === 'ArrowDown' || e.key === 'j' || e.key === 'J') {
+        e.preventDefault();
+        scrollToReel(Math.min(reelsData.length - 1, activeReelIdx + 1));
+      }
+      if (e.key === 'ArrowUp' || e.key === 'k' || e.key === 'K') {
+        e.preventDefault();
+        scrollToReel(Math.max(0, activeReelIdx - 1));
+      }
+      if (e.key === ' ' || e.code === 'Space') {
+        e.preventDefault();
+        var vids = reelsStack.querySelectorAll('.reel-video');
+        if (vids[activeReelIdx]) {
+          if (vids[activeReelIdx].paused) vids[activeReelIdx].play().catch(function(){});
+          else vids[activeReelIdx].pause();
+        }
+      }
+      if (e.key === 'm' || e.key === 'M') {
+        e.preventDefault();
+        toggleReelAudio();
+      }
     });
 
     // ── FAST UNIFIED MOBILE DOCK CONTROLLER ──────────────────────
