@@ -500,24 +500,42 @@
       <div style="background: rgba(91,58,102,0.06); border-radius: 18px; padding: 1.2rem; margin-bottom: 1.5rem; border: 1.5px dashed rgba(91,58,102,0.3);">
         <h4 style="margin:0 0 1rem; font-size:0.95rem; font-weight:800;">➕ Upload New Reel</h4>
 
-        <div class="form-group" style="margin-bottom:0.7rem;">
-          <label class="form-label" style="font-size:0.78rem;">Reel Title</label>
-          <input type="text" id="reel-title-input" class="form-input" style="font-size:0.85rem;" placeholder="e.g. Shivi's First Steps 👣" maxlength="100" />
+        <div style="display:grid; gap:0.8rem; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));">
+          <div class="form-group">
+            <label class="form-label" style="font-size:0.78rem;">Reel Title</label>
+            <input type="text" id="reel-title-input" class="form-input" style="font-size:0.85rem;" placeholder="e.g. Shivi's First Steps 👣" maxlength="100" />
+          </div>
+
+          <div class="form-group">
+            <label class="form-label" style="font-size:0.78rem;">Description &amp; Hashtags</label>
+            <input type="text" id="reel-desc-input" class="form-input" style="font-size:0.85rem;" placeholder="e.g. She took her very first steps! 🌟 #baby #shivi" maxlength="200" />
+          </div>
+
+          <div class="form-group">
+            <label class="form-label" style="font-size:0.78rem;">Audio Track Title (optional)</label>
+            <input type="text" id="reel-audio-title-input" class="form-input" style="font-size:0.85rem;" placeholder="shivis_world • Original audio" maxlength="80" />
+          </div>
+
+          <div class="form-group">
+            <label class="form-label" style="font-size:0.78rem;">Direct Video URL (or upload file below)</label>
+            <input type="text" id="reel-url-input" class="form-input" style="font-size:0.85rem;" placeholder="https://..." oninput="onReelUrlInput(this.value)" />
+          </div>
         </div>
 
-        <div class="form-group" style="margin-bottom:0.7rem;">
-          <label class="form-label" style="font-size:0.78rem;">Description (shown below the reel)</label>
-          <input type="text" id="reel-desc-input" class="form-input" style="font-size:0.85rem;" placeholder="e.g. She took her very first steps! 🌟" maxlength="200" />
-        </div>
-
-        <div class="file-upload-btn-wrap" style="margin-top:0.5rem;">
+        <div class="file-upload-btn-wrap" style="margin-top:0.8rem;">
           <input type="file" id="reel-video-file" accept="video/mp4,video/mov,video/webm,video/*" style="display:none;" onchange="uploadReelVideo(this)" />
-          <button type="button" class="btn-small-upload" onclick="document.getElementById('reel-video-file').click()">🎬 Choose Video File</button>
-          <span id="reel-upload-status" style="font-size:0.78rem; color:var(--plum-light); font-weight:600;"></span>
+          <button type="button" class="btn-small-upload" onclick="document.getElementById('reel-video-file').click()">🎬 Choose Video File (MP4/MOV)</button>
+          <span id="reel-upload-status" style="font-size:0.78rem; color:var(--plum-light); font-weight:600; margin-left:0.5rem;"></span>
         </div>
 
         <div id="reel-upload-progress-bar" style="display:none; margin-top:0.8rem; background:rgba(91,58,102,0.12); border-radius:50px; height:8px; overflow:hidden;">
           <div id="reel-upload-progress-fill" style="height:100%; width:0%; background:linear-gradient(90deg,#5B3A66,#F0B93D); border-radius:50px; transition:width 0.2s;"></div>
+        </div>
+
+        <!-- Video Preview Container -->
+        <div id="reel-preview-container" style="display:none; margin-top:1rem; text-align:center;">
+          <label class="form-label" style="font-size:0.78rem; margin-bottom:0.3rem;">Video Preview</label>
+          <video id="reel-preview-player" controls style="max-width:200px; max-height:300px; border-radius:14px; background:#000; box-shadow:0 6px 20px rgba(0,0,0,0.3);"></video>
         </div>
 
         <button type="button" id="reel-save-btn" class="btn-add-milestone" style="margin-top:1rem; width:100%; justify-content:center; display:none;" onclick="saveReelToSupabase()">☁️ Save Reel to Gallery</button>
@@ -1196,7 +1214,24 @@
     // ══════════════════════════════════════════════════
     // GALLERY REELS — ADMIN FUNCTIONS
     // ══════════════════════════════════════════════════
-    var pendingReelVideoUrl = null;
+    // Direct Video URL handler & preview
+    function onReelUrlInput(url) {
+      var saveBtn = document.getElementById('reel-save-btn');
+      var prevContainer = document.getElementById('reel-preview-container');
+      var prevPlayer = document.getElementById('reel-preview-player');
+      url = (url || '').trim();
+
+      if (url && url.length > 5) {
+        pendingReelVideoUrl = url;
+        if (prevPlayer) prevPlayer.src = url;
+        if (prevContainer) prevContainer.style.display = 'block';
+        if (saveBtn) saveBtn.style.display = 'block';
+      } else if (!document.getElementById('reel-video-file').files.length) {
+        pendingReelVideoUrl = null;
+        if (prevContainer) prevContainer.style.display = 'none';
+        if (saveBtn) saveBtn.style.display = 'none';
+      }
+    }
 
     function uploadReelVideo(input) {
       var file = input.files[0];
@@ -1206,6 +1241,8 @@
       var progressBar = document.getElementById('reel-upload-progress-bar');
       var progressFill = document.getElementById('reel-upload-progress-fill');
       var saveBtn = document.getElementById('reel-save-btn');
+      var prevContainer = document.getElementById('reel-preview-container');
+      var prevPlayer = document.getElementById('reel-preview-player');
 
       if (statusEl) statusEl.textContent = '⏳ Uploading video...';
       if (progressBar) progressBar.style.display = 'block';
@@ -1237,6 +1274,8 @@
         if (xhr.status === 200) {
           var data = JSON.parse(xhr.responseText);
           pendingReelVideoUrl = data.secure_url;
+          if (prevPlayer) prevPlayer.src = pendingReelVideoUrl;
+          if (prevContainer) prevContainer.style.display = 'block';
           if (statusEl) statusEl.textContent = '✅ Video uploaded! Now click Save Reel.';
           if (saveBtn) saveBtn.style.display = 'block';
         } else {
@@ -1256,29 +1295,36 @@
     }
 
     function saveReelToSupabase() {
-      if (!pendingReelVideoUrl) { alert('Please upload a video first.'); return; }
+      if (!pendingReelVideoUrl) { alert('Please upload a video or paste a video URL first.'); return; }
       if (!supabaseClient) { alert('Supabase not connected.'); return; }
 
       var title = (document.getElementById('reel-title-input') || {}).value || '';
       var desc = (document.getElementById('reel-desc-input') || {}).value || '';
+      var audioTitle = (document.getElementById('reel-audio-title-input') || {}).value || '';
       var saveBtn = document.getElementById('reel-save-btn');
       var statusEl = document.getElementById('reel-upload-status');
+      var prevContainer = document.getElementById('reel-preview-container');
 
       if (saveBtn) saveBtn.textContent = '⏳ Saving...';
 
-      supabaseClient.from('reels').insert({
+      var payload = {
         title: title,
         description: desc,
         video_url: pendingReelVideoUrl
-      }).then(function(res) {
+      };
+      if (audioTitle) payload.audio_title = audioTitle;
+
+      supabaseClient.from('reels').insert(payload).then(function(res) {
         if (res.error) {
           alert('Error saving reel: ' + res.error.message);
           if (saveBtn) saveBtn.textContent = '☁️ Save Reel to Gallery';
         } else {
           if (statusEl) statusEl.textContent = '🎉 Reel saved! Now live on Gallery page.';
           if (saveBtn) { saveBtn.textContent = '✅ Saved!'; saveBtn.style.display = 'none'; }
+          if (prevContainer) prevContainer.style.display = 'none';
           if (document.getElementById('reel-title-input')) document.getElementById('reel-title-input').value = '';
           if (document.getElementById('reel-desc-input')) document.getElementById('reel-desc-input').value = '';
+          if (document.getElementById('reel-url-input')) document.getElementById('reel-url-input').value = '';
           pendingReelVideoUrl = null;
           loadAdminReelsList();
           confetti({ particleCount: 80, spread: 60, origin: { y: 0.5 } });
@@ -1287,6 +1333,7 @@
     }
 
     function loadAdminReelsList() {
+
       var listEl = document.getElementById('admin-reels-list');
       if (!listEl) return;
       if (!supabaseClient) {
