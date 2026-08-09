@@ -73,7 +73,8 @@
   var cdSeconds = document.getElementById('cd-seconds');
 
   function updateCountdown() {
-    var diff = PARTY_DATE - Date.now();
+    var target = window.PARTY_DATE_OVERRIDE || PARTY_DATE;
+    var diff = target - Date.now();
     if (diff <= 0) {
       cdDays.textContent    = '🎉';
       cdHours.textContent   = '🎉';

@@ -719,16 +719,16 @@
   <!-- ═══════════════════════════════════════════════════════════ -->
   <!-- BIRTHDAY COUNTDOWN — 04 The Big Day                        -->
   <!-- ═══════════════════════════════════════════════════════════ -->
-  <section id="birthday" class="section birthday">
+  <section id="birthday" class="section birthday" style="display:none;" data-admin-controlled="event">
     <div class="birthday__glow" aria-hidden="true"></div>
     <div class="container">
       <div class="section-label reveal" style="justify-content:center;"><span>04</span> The Big Day</div>
       <div class="birthday__content">
         <h2 class="birthday__title reveal">
-          Shivi is Turning <span class="birthday__one">ONE!</span>
+          Shivi is Turning <span class="birthday__one" id="birthday-turning-text">TWO!</span>
         </h2>
-        <p class="birthday__sub reveal">
-          The countdown is on for 4th August 2026. Join us for a magical milestone celebration!
+        <p class="birthday__sub reveal" id="birthday-sub-text">
+          The countdown is on for Shivi's 2nd Birthday — 4th August 2027. Join us for a magical milestone celebration!
         </p>
 
         <!-- Liquid Glass Countdown Cards -->
@@ -751,16 +751,16 @@
           </div>
         </div>
 
-        <!-- Event Detail Pill Badges -->
-        <div class="birthday__details reveal">
-          <div class="birthday__detail">
-            <strong>4th August 2026</strong>
+        <!-- Event Detail Pill Badges — populated from admin settings -->
+        <div class="birthday__details reveal" id="birthday-details">
+          <div class="birthday__detail" id="event-date-badge" style="display:none;">
+            <strong id="event-date-text"></strong>
           </div>
-          <div class="birthday__detail">
-            <strong>6:15 PM IST</strong>
+          <div class="birthday__detail" id="event-time-badge" style="display:none;">
+            <strong id="event-time-text"></strong>
           </div>
-          <div class="birthday__detail">
-            <strong>Station Auditorium</strong>
+          <div class="birthday__detail" id="event-location-badge" style="display:none;">
+            <strong id="event-location-text"></strong>
           </div>
         </div>
       </div>
@@ -986,6 +986,79 @@
     } catch (e) {
       console.warn('Supabase client failed to initialize, falling back to LocalStorage:', e);
     }
+
+    // ── EVENT SETTINGS LOADER (Admin-controlled countdown & location) ──
+    window.loadEventSettings = function() {
+      var section = document.getElementById('birthday');
+      function applyEventSettings(settings) {
+        if (!settings || !settings.show_event) return; // hidden by default
+        // Show the section
+        if (section) section.style.display = '';
+        // Update title
+        var turning = document.getElementById('birthday-turning-text');
+        if (turning && settings.event_title) turning.textContent = settings.event_title;
+        // Update subtitle
+        var sub = document.getElementById('birthday-sub-text');
+        if (sub && settings.event_subtitle) sub.textContent = settings.event_subtitle;
+        // Update countdown target date
+        if (settings.event_datetime) {
+          window.PARTY_DATE_OVERRIDE = new Date(settings.event_datetime);
+        }
+        // Show date badge
+        if (settings.event_date_label) {
+          var db = document.getElementById('event-date-badge');
+          var dt = document.getElementById('event-date-text');
+          if (db && dt) { dt.textContent = settings.event_date_label; db.style.display = ''; }
+        }
+        // Show time badge
+        if (settings.event_time_label) {
+          var tb = document.getElementById('event-time-badge');
+          var tt = document.getElementById('event-time-text');
+          if (tb && tt) { tt.textContent = settings.event_time_label; tb.style.display = ''; }
+        }
+        // Show location badge
+        if (settings.event_location) {
+          var lb = document.getElementById('event-location-badge');
+          var lt = document.getElementById('event-location-text');
+          if (lb && lt) { lt.textContent = settings.event_location; lb.style.display = ''; }
+        }
+      }
+
+      // Try Supabase first, fall back to localStorage
+      if (supabaseClient) {
+        supabaseClient
+          .from('site_settings')
+          .select('*')
+          .eq('id', 'event_settings')
+          .then(function(res) {
+            if (res.data && res.data.length > 0 && res.data[0].value) {
+              try {
+                var s = JSON.parse(res.data[0].value);
+                localStorage.setItem('shivi_event_settings', JSON.stringify(s));
+                applyEventSettings(s);
+              } catch(e) {}
+            } else {
+              // Fallback to localStorage cache
+              try {
+                var cached = JSON.parse(localStorage.getItem('shivi_event_settings') || 'null');
+                if (cached) applyEventSettings(cached);
+              } catch(e) {}
+            }
+          })
+          .catch(function() {
+            try {
+              var cached = JSON.parse(localStorage.getItem('shivi_event_settings') || 'null');
+              if (cached) applyEventSettings(cached);
+            } catch(e) {}
+          });
+      } else {
+        try {
+          var cached = JSON.parse(localStorage.getItem('shivi_event_settings') || 'null');
+          if (cached) applyEventSettings(cached);
+        } catch(e) {}
+      }
+    };
+    window.loadEventSettings();
 
     window.selectedWishEmoji = '💖';
 

@@ -398,6 +398,52 @@
       </div>
     </div>
 
+    <!-- ── EVENT SETTINGS (Countdown & Location) ── -->
+    <div class="section-card" id="event-settings-card" style="border: 2px solid rgba(91,58,102,0.35); background: linear-gradient(135deg, rgba(91,58,102,0.07), rgba(240,185,61,0.06));">
+      <h2 class="section-card-title" style="display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:0.8rem;">
+        <span>🎂 Next Birthday Event Settings</span>
+        <label style="display:flex; align-items:center; gap:0.6rem; font-size:0.85rem; font-weight:700; cursor:pointer; color:var(--plum);">
+          <input type="checkbox" id="event-show-toggle" style="width:18px; height:18px; accent-color:var(--plum); cursor:pointer;" onchange="onEventShowToggle(this)" />
+          Show Countdown &amp; Location on Website
+        </label>
+      </h2>
+      <p style="margin: -0.4rem 0 1.2rem; font-size: 0.85rem; color: var(--plum-light); font-weight: 600;">
+        ⚠️ While this is OFF the entire countdown + event details section stays hidden from visitors. Turn it ON only when you want guests to see the event info.
+      </p>
+
+      <div style="display:grid; gap:1rem; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));">
+        <div class="form-group">
+          <label class="form-label">Turning (e.g. TWO!)</label>
+          <input type="text" id="event-title-input" class="form-input" placeholder="TWO!" maxlength="20" value="TWO!" />
+        </div>
+        <div class="form-group">
+          <label class="form-label">Event Date Label (shown as badge)</label>
+          <input type="text" id="event-date-label-input" class="form-input" placeholder="4th August 2027" maxlength="40" />
+        </div>
+        <div class="form-group">
+          <label class="form-label">Event Time Label (shown as badge)</label>
+          <input type="text" id="event-time-label-input" class="form-input" placeholder="6:00 PM IST" maxlength="30" />
+        </div>
+        <div class="form-group">
+          <label class="form-label">Event Location (shown as badge)</label>
+          <input type="text" id="event-location-input" class="form-input" placeholder="e.g. Station Auditorium" maxlength="80" />
+        </div>
+        <div class="form-group">
+          <label class="form-label">Countdown Target Date &amp; Time (IST)</label>
+          <input type="datetime-local" id="event-datetime-input" class="form-input" value="2027-08-04T18:00" />
+        </div>
+        <div class="form-group">
+          <label class="form-label">Subtitle text (below "Shivi is Turning")</label>
+          <input type="text" id="event-subtitle-input" class="form-input" placeholder="The countdown is on for Shivi's 2nd Birthday..." maxlength="120" />
+        </div>
+      </div>
+
+      <button type="button" class="btn-add-milestone" style="margin-top:1.2rem; padding:0.8rem 2rem;" onclick="saveEventSettings()">
+        💾 Save Event Settings
+      </button>
+      <span id="event-save-status" style="margin-left:1rem; font-size:0.85rem; font-weight:700; color:var(--plum-light);"></span>
+    </div>
+
     <!-- CATEGORY 1: GRANDPARENTS & PARENTS -->
     <div class="section-card">
       <h2 class="section-card-title">👵🏻👴🏻 Grandparents, Parents &amp; Shivi</h2>
@@ -666,6 +712,96 @@
         renderDashboardUI();
       }
       setTimeout(loadAdminReelsList, 800);
+      // Load existing event settings into the form
+      setTimeout(loadEventSettingsAdmin, 400);
+    }
+
+    // ── EVENT SETTINGS: Load into form ──
+    function loadEventSettingsAdmin() {
+      if (!supabaseClient) return;
+      supabaseClient
+        .from('site_settings')
+        .select('*')
+        .eq('id', 'event_settings')
+        .then(function(res) {
+          if (res.data && res.data.length > 0 && res.data[0].value) {
+            try {
+              var s = JSON.parse(res.data[0].value);
+              var toggle = document.getElementById('event-show-toggle');
+              if (toggle) toggle.checked = !!s.show_event;
+              if (s.event_title) document.getElementById('event-title-input').value = s.event_title;
+              if (s.event_date_label) document.getElementById('event-date-label-input').value = s.event_date_label;
+              if (s.event_time_label) document.getElementById('event-time-label-input').value = s.event_time_label;
+              if (s.event_location) document.getElementById('event-location-input').value = s.event_location;
+              if (s.event_subtitle) document.getElementById('event-subtitle-input').value = s.event_subtitle;
+              if (s.event_datetime) {
+                // Convert UTC datetime string to local datetime-local format
+                var d = new Date(s.event_datetime);
+                var pad = function(n) { return String(n).padStart(2,'0'); };
+                document.getElementById('event-datetime-input').value =
+                  d.getFullYear() + '-' + pad(d.getMonth()+1) + '-' + pad(d.getDate()) +
+                  'T' + pad(d.getHours()) + ':' + pad(d.getMinutes());
+              }
+            } catch(e) {}
+          }
+        })
+        .catch(function() {});
+    }
+
+    // ── EVENT SETTINGS: Toggle checkbox handler ──
+    function onEventShowToggle(cb) {
+      // Immediate visual feedback — saves with the main Save button
+    }
+
+    // ── EVENT SETTINGS: Save to Supabase ──
+    function saveEventSettings() {
+      var status = document.getElementById('event-save-status');
+      if (status) status.textContent = '⏳ Saving...';
+
+      var datetimeRaw = document.getElementById('event-datetime-input').value;
+      // Treat input as IST (UTC+5:30) and convert to ISO UTC
+      var dtISO = '';
+      if (datetimeRaw) {
+        var d = new Date(datetimeRaw);
+        // datetime-local is parsed as LOCAL time — we want IST
+        // Adjust: subtract IST offset (5h30m = 330 min) from local to get UTC equivalent for IST
+        var istOffset = 330; // minutes
+        var localOffset = d.getTimezoneOffset(); // local offset from UTC in minutes (negative for positive TZ)
+        var diffMs = (istOffset + localOffset) * 60 * 1000;
+        d = new Date(d.getTime() - diffMs);
+        dtISO = d.toISOString();
+      }
+
+      var settings = {
+        show_event:       document.getElementById('event-show-toggle').checked,
+        event_title:      (document.getElementById('event-title-input').value || 'TWO!').trim(),
+        event_date_label: document.getElementById('event-date-label-input').value.trim(),
+        event_time_label: document.getElementById('event-time-label-input').value.trim(),
+        event_location:   document.getElementById('event-location-input').value.trim(),
+        event_subtitle:   document.getElementById('event-subtitle-input').value.trim(),
+        event_datetime:   dtISO
+      };
+
+      var payload = { id: 'event_settings', value: JSON.stringify(settings) };
+
+      if (!supabaseClient) {
+        localStorage.setItem('shivi_event_settings', JSON.stringify(settings));
+        if (status) status.textContent = '✅ Saved locally (no Supabase)';
+        return;
+      }
+
+      supabaseClient
+        .from('site_settings')
+        .upsert(payload, { onConflict: 'id' })
+        .then(function(res) {
+          if (res.error) throw res.error;
+          localStorage.setItem('shivi_event_settings', JSON.stringify(settings));
+          if (status) { status.textContent = '✅ Saved & synced! Refresh the website to see changes.'; }
+          setTimeout(function() { if (status) status.textContent = ''; }, 5000);
+        })
+        .catch(function(e) {
+          if (status) status.textContent = '❌ Error: ' + (e.message || 'Save failed');
+        });
     }
 
     function renderDashboardUI() {
